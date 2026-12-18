@@ -49,6 +49,8 @@ export const DnaGeneticsLab: React.FC<LabSimulationProps> = ({
   resetSignal,
   onReportStepComplete,
   onUpdateLatestSummary,
+  onEnvStateChange,
+  onWhyEvent,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
@@ -130,15 +132,22 @@ export const DnaGeneticsLab: React.FC<LabSimulationProps> = ({
     onUpdateLatestSummary(
       `DNA Sequence Matched: ${matchedCount}/8 bases | Cross (${activeTrait.name}): ${parent1} × ${parent2} → ${punnett.dominantPct}% Dominant, ${punnett.recessivePct}% Recessive`
     );
+
+    onEnvStateChange?.({
+      matchedBases: matchedCount,
+      spinSpeed,
+    });
   }, [
     activeTrait.name,
     matchedCount,
+    onEnvStateChange,
     onReportStepComplete,
     onUpdateLatestSummary,
     parent1,
     parent2,
     punnett.dominantPct,
     punnett.recessivePct,
+    spinSpeed,
   ]);
 
   // Three.js 3D DNA Double Helix
@@ -291,8 +300,14 @@ export const DnaGeneticsLab: React.FC<LabSimulationProps> = ({
     const expected = COMPLEMENT[templateStrand[activeSlot]];
     if (letter === expected) {
       soundEngine.playSuccess();
+      onWhyEvent?.(
+        `Nice match! ${templateStrand[activeSlot]} always locks together with ${letter} across the DNA ladder.`
+      );
     } else {
       soundEngine.playError();
+      onWhyEvent?.(
+        `Close! ${templateStrand[activeSlot]} cannot lock cleanly with ${letter} — remember A pairs with T, and C pairs with G.`
+      );
     }
     setUserStrand((prev) => {
       const next = [...prev];

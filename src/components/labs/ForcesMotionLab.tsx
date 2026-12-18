@@ -27,6 +27,8 @@ export const ForcesMotionLab: React.FC<LabSimulationProps> = ({
   resetSignal,
   onReportStepComplete,
   onUpdateLatestSummary,
+  onEnvStateChange,
+  onWhyEvent,
 }) => {
   const [massKg, setMassKg] = useState(5);
   const [angleDeg, setAngleDeg] = useState(15);
@@ -149,13 +151,20 @@ export const ForcesMotionLab: React.FC<LabSimulationProps> = ({
     onUpdateLatestSummary(
       `Mass: ${massKg} kg | Angle: ${angleDeg}° | Surface: ${surface.name} (μ=${surface.mu}) | Net Force: ${physics.netForce.toFixed(1)} N | Accel: ${physics.accelMs2.toFixed(2)} m/s²`
     );
+
+    onEnvStateChange?.({
+      accelMs2: physics.accelMs2,
+      isMoving: simActive && !physics.isStatic,
+    });
   }, [
     angleDeg,
     appliedForceN,
     massKg,
+    onEnvStateChange,
     onReportStepComplete,
     onUpdateLatestSummary,
     physics.accelMs2,
+    physics.isStatic,
     physics.maxFriction,
     physics.netForce,
     simActive,
@@ -171,6 +180,11 @@ export const ForcesMotionLab: React.FC<LabSimulationProps> = ({
     setSeries([{ t: '0.0s', d: 0, v: 0, a: Number(physics.accelMs2.toFixed(2)) }]);
     setSimActive(true);
     onSetRunning(true);
+    onWhyEvent?.(
+      physics.isStatic
+        ? `Friction (${physics.maxFriction.toFixed(0)} N max grip) is stronger than the downhill pull right now, so the block stays completely still! Try tilting steeper, pushing harder, or picking Ice.`
+        : `Leftover Net Force (${physics.netForce.toFixed(1)} N) beat friction! The block accelerates smoothly at ${physics.accelMs2.toFixed(2)} m/s².`
+    );
   };
 
   // Ramp coordinates for SVG (pivot at right-bottom (490, 250))
@@ -327,7 +341,18 @@ export const ForcesMotionLab: React.FC<LabSimulationProps> = ({
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setSurfaceId(s.id)}
+                onClick={() => {
+                  setSurfaceId(s.id);
+                  onWhyEvent?.(
+                    `Switched surface to ${s.name} (grip μ = ${s.mu}). ${
+                      s.mu <= 0.1
+                        ? 'Super slippery — almost nothing slows the block down!'
+                        : s.mu >= 0.6
+                        ? 'Very grippy — friction holds on tightly!'
+                        : 'Medium grip — great for comparing steeper vs. flatter slopes.'
+                    }`
+                  );
+                }}
                 className={`p-2 rounded-xl border text-left cursor-pointer transition-colors ${
                   surfaceId === s.id
                     ? 'border-[#1677E8] bg-[#EAF4FF]'

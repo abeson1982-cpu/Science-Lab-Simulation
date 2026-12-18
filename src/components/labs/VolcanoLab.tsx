@@ -15,12 +15,16 @@ import { createThreeScene } from '../../utils/threeSetup';
 import { useProgress } from '../../context/ProgressContext';
 import { soundEngine } from '../../utils/sound';
 
+import { LabEnvState } from '../../types/science';
+
 export interface LabSimulationProps {
   isRunning: boolean;
   onSetRunning: (running: boolean) => void;
   resetSignal: number;
   onReportStepComplete: (stepIndex: number) => void;
   onUpdateLatestSummary: (summary: string) => void;
+  onEnvStateChange?: (partial: Partial<LabEnvState>) => void;
+  onWhyEvent?: (message: string) => void;
 }
 
 interface TelemetryPoint {
@@ -35,6 +39,8 @@ export const VolcanoLab: React.FC<LabSimulationProps> = ({
   resetSignal,
   onReportStepComplete,
   onUpdateLatestSummary,
+  onEnvStateChange,
+  onWhyEvent,
 }) => {
   const { recordChallengeCompletion } = useProgress();
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -121,6 +127,13 @@ export const VolcanoLab: React.FC<LabSimulationProps> = ({
     onUpdateLatestSummary(
       `Style: ${model.style} | Magma: ${magmaVolume}% | Gas Pressure: ${gasPressure} MPa | Viscosity: ${viscosity}% | Vent: ${ventDiameter} m | Plume: ${model.plumeHeightKm} km | Lava Speed: ${model.lavaSpeedMs} m/s`
     );
+
+    onEnvStateChange?.({
+      erupting,
+      gasPressure,
+      viscosity,
+      magmaVolume,
+    });
   }, [
     erupting,
     gasPressure,
@@ -128,6 +141,7 @@ export const VolcanoLab: React.FC<LabSimulationProps> = ({
     model.lavaSpeedMs,
     model.plumeHeightKm,
     model.style,
+    onEnvStateChange,
     onReportStepComplete,
     onUpdateLatestSummary,
     recordChallengeCompletion,
@@ -431,6 +445,11 @@ export const VolcanoLab: React.FC<LabSimulationProps> = ({
     soundEngine.playRumble(0.75);
     setErupting(true);
     onSetRunning(true);
+    onWhyEvent?.(
+      viscosity >= 65
+        ? `Because viscosity is high (${viscosity}%), thick lava traps gas bubbles until they blast out into a towering ${model.explosivityIndex > 0.7 ? 'explosive' : 'ash-rich'} cloud!`
+        : `Because viscosity is low (${viscosity}%), gas slips out easily — producing fast, glowing rivers of lava sliding down the volcano!`
+    );
   };
 
   const resetVolcano = () => {
@@ -438,6 +457,7 @@ export const VolcanoLab: React.FC<LabSimulationProps> = ({
     setErupting(false);
     setSimTime(0);
     setTelemetry([{ t: '0s', pressure: gasPressure, plumeKm: 0 }]);
+    onWhyEvent?.('Chamber calmed! Adjust Gas Pressure, Lava Thickness (viscosity), or Vent Width, then erupt again to compare.');
   };
 
   return (

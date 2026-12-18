@@ -25,9 +25,49 @@ export type ExperimentId =
 
 export type DifficultyLevel = 'Beginner' | 'Intermediate' | 'Beginner / Intermediate';
 
+export type LabThemeId =
+  | 'volcano'
+  | 'chemistry'
+  | 'physics'
+  | 'space'
+  | 'biology'
+  | 'genetics';
+
+export interface LabEnvState {
+  // Volcano
+  erupting?: boolean;
+  gasPressure?: number;
+  viscosity?: number;
+  magmaVolume?: number;
+  // Chemistry
+  ph?: number;
+  hasIndicator?: boolean;
+  stirring?: boolean;
+  volumeMl?: number;
+  // Physics (Circuit & Forces)
+  currentA?: number;
+  voltageV?: number;
+  accelMs2?: number;
+  isMoving?: boolean;
+  switchClosed?: boolean;
+  // Space (Gravity & Rocket)
+  planetId?: string;
+  planetName?: string;
+  launched?: boolean;
+  altitudeKm?: number;
+  // Biology & Genetics
+  heartRate?: number;
+  activeSystem?: string;
+  matchedBases?: number;
+  spinSpeed?: number;
+}
+
 export interface EquationBreakdown {
   formula: string;
   title: string;
+  plainPurpose?: string;
+  everydayMeaning?: string;
+  workedExample?: string;
   variables: { symbol: string; meaning: string; unit: string }[];
 }
 
@@ -40,7 +80,14 @@ export interface ExperimentStep {
   id: string;
   title: string;
   instruction: string;
+  lookFor?: string;
+  whyItMatters?: string;
   hint: string;
+}
+
+export interface ControlGuideItem {
+  name: string;
+  whatItDoes: string;
 }
 
 export interface ExperimentMeta {
@@ -60,11 +107,15 @@ export interface ExperimentMeta {
   safetyNotes: string[];
   steps: ExperimentStep[];
   educational: {
+    beforeYouBegin?: string;
     investigating: string;
     principle: string;
     variables: string;
     observe: string;
     whyItHappens: string;
+    didYouKnow?: string;
+    tryThis?: string[];
+    controlsGuide?: ControlGuideItem[];
     equations: EquationBreakdown[];
     realWorld: string[];
     modelLimitations: string;

@@ -56,6 +56,8 @@ export const ChemistryLab: React.FC<LabSimulationProps> = ({
   resetSignal,
   onReportStepComplete,
   onUpdateLatestSummary,
+  onEnvStateChange,
+  onWhyEvent,
 }) => {
   const { recordChallengeCompletion } = useProgress();
 
@@ -138,15 +140,24 @@ export const ChemistryLab: React.FC<LabSimulationProps> = ({
     onUpdateLatestSummary(
       `Beaker Volume: ${totalVolumeMl} mL | pH: ${currentPh.toFixed(2)} (${phLabel(currentPh)}) | Temp: ${tempC.toFixed(1)} °C | Indicator: ${hasIndicator ? 'Active' : 'None'}`
     );
+
+    onEnvStateChange?.({
+      ph: currentPh,
+      hasIndicator,
+      stirring,
+      volumeMl: totalVolumeMl,
+    });
   }, [
     acidMmol,
     baseMmol,
     currentPh,
     gogglesOn,
     hasIndicator,
+    onEnvStateChange,
     onReportStepComplete,
     onUpdateLatestSummary,
     recordChallengeCompletion,
+    stirring,
     tempC,
     totalVolumeMl,
   ]);
@@ -154,6 +165,7 @@ export const ChemistryLab: React.FC<LabSimulationProps> = ({
   const handlePour = () => {
     if (!gogglesOn) {
       soundEngine.playError();
+      onWhyEvent?.('Safety first! Put on your virtual safety goggles before pouring acids or bases.');
       return;
     }
     const r = REAGENTS.find((item) => item.id === selectedReagent)!;
@@ -214,6 +226,24 @@ export const ChemistryLab: React.FC<LabSimulationProps> = ({
         vol: nextTotal,
       },
     ]);
+
+    if (nextPh >= 6.7 && nextPh <= 7.3 && nextAcid > 0 && nextBase > 0) {
+      onWhyEvent?.(
+        `Neutralization achieved! Equal amounts of acid and base cancelled each other out to form neutral salt water (pH ${nextPh.toFixed(2)}) and released a little warmth!`
+      );
+    } else if (r.role.includes('acid')) {
+      onWhyEvent?.(
+        `Added ${pourVolumeMl} mL of acid (${r.formula}). Acids release tiny H⁺ particles, pulling the pH down to ${nextPh.toFixed(2)}.`
+      );
+    } else if (r.role.includes('base')) {
+      onWhyEvent?.(
+        `Added ${pourVolumeMl} mL of base (${r.formula}). Bases release OH⁻ particles that cancel acid, raising the pH to ${nextPh.toFixed(2)}.`
+      );
+    } else {
+      onWhyEvent?.(
+        `Added ${pourVolumeMl} mL of pure water. Water dilutes the mixture gently without adding extra acid or base!`
+      );
+    }
   };
 
   const fillPct = Math.min(100, (totalVolumeMl / 250) * 100);
@@ -364,6 +394,11 @@ export const ChemistryLab: React.FC<LabSimulationProps> = ({
                 onClick={() => {
                   soundEngine.playClick();
                   setHasIndicator(true);
+                  onWhyEvent?.(
+                    `Indicator drops added! Because the pH is ${currentPh.toFixed(2)}, the dye turns ${
+                      currentPh < 6 ? 'warm red/orange/yellow (acid)' : currentPh > 7.5 ? 'cool blue/purple (base)' : 'emerald green (neutral)'
+                    }.`
+                  );
                 }}
                 className={`mt-2 w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                   hasIndicator

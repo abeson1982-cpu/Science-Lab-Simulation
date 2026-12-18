@@ -34,6 +34,8 @@ export const RocketLab: React.FC<LabSimulationProps> = ({
   resetSignal,
   onReportStepComplete,
   onUpdateLatestSummary,
+  onEnvStateChange,
+  onWhyEvent,
 }) => {
   const { recordChallengeCompletion } = useProgress();
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -106,10 +108,18 @@ export const RocketLab: React.FC<LabSimulationProps> = ({
     onUpdateLatestSummary(
       `Target: ${destination.name} | TWR: ${initialTwr.toFixed(2)} | Peak/Current Alt: ${telemetry.altitudeKm.toFixed(1)} km | Velocity: ${telemetry.velocityMs.toFixed(0)} m/s`
     );
+
+    onEnvStateChange?.({
+      launched,
+      altitudeKm: telemetry.altitudeKm,
+      planetId: 'earth',
+      planetName: 'Earth',
+    });
   }, [
     destination.name,
     initialTwr,
     launched,
+    onEnvStateChange,
     onReportStepComplete,
     onUpdateLatestSummary,
     recordChallengeCompletion,
@@ -376,6 +386,11 @@ export const RocketLab: React.FC<LabSimulationProps> = ({
     setChartData([{ t: '0s', altKm: 0, velMs: 0 }]);
     setLaunched(true);
     onSetRunning(true);
+    onWhyEvent?.(
+      initialTwr <= 1
+        ? `TWR is only ${initialTwr.toFixed(2)} (< 1.0), so gravity wins! Increase Engine Thrust or reduce mass to lift off the pad.`
+        : `Liftoff! As fuel burns off, your rocket gets lighter — making the exact same engine push accelerate it faster every second!`
+    );
   };
 
   return (

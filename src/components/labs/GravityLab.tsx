@@ -40,6 +40,8 @@ export const GravityLab: React.FC<LabSimulationProps> = ({
   resetSignal,
   onReportStepComplete,
   onUpdateLatestSummary,
+  onEnvStateChange,
+  onWhyEvent,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
@@ -145,11 +147,17 @@ export const GravityLab: React.FC<LabSimulationProps> = ({
     onUpdateLatestSummary(
       `${primaryPlanet.name} (g=${primaryPlanet.g} m/s²): Mass ${massKg} kg -> Weight ${stats.weightA.toFixed(1)} N, Fall Time (${dropHeightM} m) = ${stats.fallTimeA.toFixed(2)} s`
     );
+
+    onEnvStateChange?.({
+      planetId: primaryPlanet.id,
+      planetName: primaryPlanet.name,
+    });
   }, [
     dropHeightM,
     dropping,
     dualMode,
     massKg,
+    onEnvStateChange,
     onReportStepComplete,
     onUpdateLatestSummary,
     primaryPlanet,
@@ -365,6 +373,11 @@ export const GravityLab: React.FC<LabSimulationProps> = ({
     onSetRunning(true);
     setTestedPlanets((prev) => Array.from(new Set([...prev, planetId])));
     setTestedMasses((prev) => Array.from(new Set([...prev, massKg])));
+    onWhyEvent?.(
+      dualMode
+        ? `Racing ${primaryPlanet.name} (${primaryPlanet.g} m/s²) against ${secondaryPlanet.name} (${secondaryPlanet.g} m/s²)! The world with stronger gravity pulls its ball down much faster.`
+        : `Dropped ${massKg} kg on ${primaryPlanet.name}! In an airless tower, changing mass changes weight (${stats.weightA.toFixed(1)} N) — but NOT fall time (${stats.fallTimeA.toFixed(2)} s).`
+    );
   };
 
   const handleReset = () => {
@@ -453,6 +466,11 @@ export const GravityLab: React.FC<LabSimulationProps> = ({
                   soundEngine.playClick();
                   setPlanetId(p.id);
                   handleReset();
+                  onWhyEvent?.(
+                    `Switched to ${p.name} (${p.g} m/s²). A ${massKg} kg ball weighs ${(massKg * p.g).toFixed(1)} N here — ${
+                      p.g > 9.81 ? 'stronger' : p.g < 9.81 ? 'gentler' : 'the same'
+                    } pull compared to Earth!`
+                  );
                 }}
                 className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                   planetId === p.id

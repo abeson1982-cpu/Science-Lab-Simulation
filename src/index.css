@@ -81,3 +81,263 @@ input[type="range"].vs-slider::-moz-range-thumb {
     display: none !important;
   }
 }
+
+/* Immersive Laboratory Environment Animations (compositor-only) */
+@keyframes vs-smoke-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-18px, -110px, 0) scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes vs-ember-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(24px, -140px, 0) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes vs-bubble-rise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(6px, -85px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes vs-drift-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes vs-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vs-lava-flow {
+  0% {
+    stroke-dashoffset: 60;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes vs-pulse-soft {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.95;
+  }
+}
+
+@keyframes vs-twinkle {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes vs-heat-haze {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(6px, -4px, 0) scaleY(1.1);
+    opacity: 0.62;
+  }
+}
+
+@keyframes vs-flame-flicker {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.92;
+  }
+  25% {
+    transform: scaleY(1.18) scaleX(0.92);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(0.9) scaleX(1.06);
+    opacity: 0.85;
+  }
+  75% {
+    transform: scaleY(1.24) scaleX(0.95);
+    opacity: 1;
+  }
+}
+
+@keyframes vs-vapor-rise {
+  0% {
+    transform: translate3d(0, 8px, 0) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(14px, -78px, 0) scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes vs-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes vs-ash-drift {
+  0% {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(-48px, 160px, 0) rotate(140deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vs-helix-sway {
+  0%, 100% {
+    transform: scaleX(0.76) translate3d(-4px, 0, 0);
+  }
+  50% {
+    transform: scaleX(1.08) translate3d(4px, 0, 0);
+  }
+}
+
+@keyframes vs-float-sideways {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  33% {
+    transform: translate3d(10px, -10px, 0);
+  }
+  66% {
+    transform: translate3d(-8px, -16px, 0);
+  }
+}
+
+@keyframes vs-spark-dash {
+  0% {
+    stroke-dashoffset: 120;
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.4;
+  }
+}
+
+.vs-animate-smoke {
+  animation: vs-smoke-rise 4.5s ease-out infinite;
+}
+.vs-animate-ember {
+  animation: vs-ember-float 3.2s ease-out infinite;
+}
+.vs-animate-bubble {
+  animation: vs-bubble-rise 3.8s ease-in-out infinite;
+}
+.vs-animate-drift {
+  animation: vs-drift-slow 7s ease-in-out infinite;
+}
+.vs-animate-spin-slow {
+  animation: vs-spin-slow 32s linear infinite;
+}
+.vs-animate-spin-rev {
+  animation: vs-spin-reverse 26s linear infinite;
+}
+.vs-animate-lava {
+  animation: vs-lava-flow 2.8s linear infinite;
+}
+.vs-animate-pulse-soft {
+  animation: vs-pulse-soft 3.6s ease-in-out infinite;
+}
+.vs-animate-twinkle {
+  animation: vs-twinkle 3.2s ease-in-out infinite;
+}
+.vs-animate-haze {
+  animation: vs-heat-haze 5s ease-in-out infinite;
+}
+.vs-animate-flame {
+  animation: vs-flame-flicker 0.65s ease-in-out infinite;
+  transform-origin: top center;
+}
+.vs-animate-vapor {
+  animation: vs-vapor-rise 4.2s ease-out infinite;
+}
+.vs-animate-ash {
+  animation: vs-ash-drift 6.5s linear infinite;
+}
+.vs-animate-helix-sway {
+  animation: vs-helix-sway 4.4s ease-in-out infinite;
+}
+.vs-animate-float-x {
+  animation: vs-float-sideways 9s ease-in-out infinite;
+}
+.vs-animate-spark {
+  animation: vs-spark-dash 3s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-animate-smoke,
+  .vs-animate-ember,
+  .vs-animate-bubble,
+  .vs-animate-drift,
+  .vs-animate-spin-slow,
+  .vs-animate-spin-rev,
+  .vs-animate-lava,
+  .vs-animate-pulse-soft,
+  .vs-animate-twinkle,
+  .vs-animate-haze,
+  .vs-animate-flame,
+  .vs-animate-vapor,
+  .vs-animate-ash,
+  .vs-animate-helix-sway,
+  .vs-animate-float-x,
+  .vs-animate-spark {
+    animation: none !important;
+  }
+}

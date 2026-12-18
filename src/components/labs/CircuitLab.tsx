@@ -20,6 +20,8 @@ export const CircuitLab: React.FC<LabSimulationProps> = ({
   resetSignal,
   onReportStepComplete,
   onUpdateLatestSummary,
+  onEnvStateChange,
+  onWhyEvent,
 }) => {
   const { recordChallengeCompletion } = useProgress();
 
@@ -209,14 +211,22 @@ export const CircuitLab: React.FC<LabSimulationProps> = ({
         Number.isFinite(circuit.totalR) ? circuit.totalR.toFixed(1) + ' Ω' : 'Open'
       } | I_total = ${circuit.totalI.toFixed(2)} A`
     );
+
+    onEnvStateChange?.({
+      currentA: circuit.shortCircuit ? 5 : circuit.totalI,
+      voltageV,
+      switchClosed,
+    });
   }, [
     circuit,
+    onEnvStateChange,
     onReportStepComplete,
     onUpdateLatestSummary,
     recordChallengeCompletion,
     resistorOhms,
     slotA,
     slotB,
+    switchClosed,
     topology,
     voltageV,
   ]);
@@ -240,6 +250,13 @@ export const CircuitLab: React.FC<LabSimulationProps> = ({
       setSlotA('bulb');
       setSlotB('bulb');
       setVoltageV(9);
+      onWhyEvent?.('Parallel 2-Bulb loaded! Each bulb gets its own direct lane to the 9 V battery, so both shine at full brightness.');
+      return;
+    }
+    if (preset === 'series2') {
+      onWhyEvent?.('Series 2-Bulb loaded! Both bulbs share one single path, so each only gets half the voltage and looks dimmer.');
+    } else {
+      onWhyEvent?.('Basic loop loaded! Adjust Voltage or Resistance to watch Ohm’s Law (V = I × R) change the flow.');
     }
   };
 
@@ -488,7 +505,13 @@ export const CircuitLab: React.FC<LabSimulationProps> = ({
             type="button"
             onClick={() => {
               soundEngine.playClick();
-              setSwitchClosed((s) => !s);
+              const next = !switchClosed;
+              setSwitchClosed(next);
+              onWhyEvent?.(
+                next
+                  ? 'Switch closed! Now electricity has a complete unbroken loop to flow around the circuit.'
+                  : 'Switch opened! Breaking the loop stops electric current immediately.'
+              );
             }}
             className={`px-4 py-2 rounded-lg font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
               switchClosed ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-[#102A56]'

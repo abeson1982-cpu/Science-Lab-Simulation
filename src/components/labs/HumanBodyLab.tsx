@@ -71,6 +71,8 @@ export const HumanBodyLab: React.FC<LabSimulationProps> = ({
   resetSignal,
   onReportStepComplete,
   onUpdateLatestSummary,
+  onEnvStateChange,
+  onWhyEvent,
 }) => {
   const [activeSystem, setActiveSystem] = useState<BodySystem>('circulatory');
   const [selectedOrganId, setSelectedOrganId] = useState('heart');
@@ -145,10 +147,16 @@ export const HumanBodyLab: React.FC<LabSimulationProps> = ({
     onUpdateLatestSummary(
       `Condition: ${physiology.condition} | HR: ${heartRate} BPM | Breathing: ${physiology.breathingRate} breaths/min | Cardiac Output: ${physiology.cardiacOutputLMin.toFixed(1)} L/min (Educational Simulation)`
     );
+
+    onEnvStateChange?.({
+      heartRate,
+      activeSystem,
+    });
   }, [
     activeSystem,
     exploredSystems.length,
     heartRate,
+    onEnvStateChange,
     onReportStepComplete,
     onUpdateLatestSummary,
     physiology,
@@ -160,7 +168,10 @@ export const HumanBodyLab: React.FC<LabSimulationProps> = ({
     setActiveSystem(sys);
     setExploredSystems((prev) => Array.from(new Set([...prev, sys])));
     const match = ORGANS.find((o) => o.system === sys);
-    if (match) setSelectedOrganId(match.id);
+    if (match) {
+      setSelectedOrganId(match.id);
+      onWhyEvent?.(`Exploring ${match.name}: ${match.summary}`);
+    }
   };
 
   const flowDur = `${Math.max(0.7, 3.2 - (heartRate / 190) * 2.2).toFixed(2)}s`;
@@ -361,6 +372,11 @@ export const HumanBodyLab: React.FC<LabSimulationProps> = ({
                 onClick={() => {
                   soundEngine.playClick();
                   setHeartRate(preset.bpm);
+                  onWhyEvent?.(
+                    preset.bpm >= 140
+                      ? `During a ${preset.label.toLowerCase()} (${preset.bpm} BPM), working muscles burn fuel fast — so your heart pumps faster to deliver more fresh oxygen!`
+                      : `Switched to ${preset.label} (${preset.bpm} BPM). Your body needs less oxygen right now, so heart rate and breathing relax.`
+                  );
                 }}
                 className={`py-2 px-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
                   Math.abs(heartRate - preset.bpm) < 8

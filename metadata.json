@@ -1,0 +1,8 @@
+{
+  "name": "Virtual Science",
+  "description": "An immersive interactive virtual science laboratory platform with 3D and 2D physics, chemistry, biology, and Earth & space simulations, challenges, quizzes, and a digital lab notebook.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
